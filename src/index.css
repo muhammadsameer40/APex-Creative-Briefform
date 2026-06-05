@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@layer components {
+  .input-style {
+    @apply w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: black;
+  font-family: sans-serif;
+}
+.input-style {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  color: white;
+  border: 1px solid #ffffff;
+  padding: 14px 16px;
+  border-radius: 14px;
+}
+
+.input-style.pl-12 {
+  padding-left: 3rem;
+}
+
+.input-style option {
+  background: #111;
+  color: white;
+}
+
+/* Radio pill buttons (Yes / No) */
+.radio-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 120px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(6,95,66,0.98), rgba(3,68,51,0.9));
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 6px 18px rgba(0, 245, 160, 0.05), inset 0 1px 0 rgba(255,255,255,0.03);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.radio-card input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0,0,0,0.15) inset;
+  outline: none;
+  cursor: pointer;
+}
+
+.radio-card input[type="radio"]:checked {
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52,211,153,0.35);
+}
+
+.radio-card.radio-card-checked {
+  border-color: rgba(52,211,153,0.7);
+  background: linear-gradient(180deg, rgba(16,185,129,0.98), rgba(6,95,66,0.9));
+}
+
+.radio-card .radio-card-label {
+  display: inline-block;
+}
+
+/* Ensure radio groups center on small screens */
+.flex.flex-wrap.justify-center {
+  justify-content: center;
+}
+
+@media (max-width: 767px) {
+  .radio-card {
+    min-width: 130px;
+    padding: 12px 22px;
+    border-radius: 14px;
+    margin: 6px;
+  }
+}
+
+
+.brief-form-section {
+  text-align: center;
+}
+
+.brief-form-container {
+  margin: 0 auto;
+}
+
+.brief-form-section .input-style {
+  font-size: 0.95rem;
+}
+
+.brief-form-section label {
+  font-size: 0.8rem;
+}
+
+.brief-form-section h1 {
+  font-size: 2rem;
+}
+
+.brief-form-section h2,
+.brief-form-section h3 {
+  font-size: 1rem;
+}
+
+@media (max-width: 767px) {
+  .brief-form-section {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .brief-form-section .brief-form-container {
+    max-width: 360px;
+  }
+
+  .brief-form-section h1 {
+    font-size: 1.9rem;
+  }
+
+  .brief-form-section h2,
+  .brief-form-section h3 {
+    font-size: 0.95rem;
+  }
+
+  .brief-form-section .input-style,
+  .brief-form-section textarea {
+    font-size: 0.97rem;
+    padding: 14px 14px;
+  }
+
+  .brief-form-section .input-style.pl-12 {
+    padding-left: 3rem;
+  }
+
+  .brief-form-section .grid {
+    gap: 0.9rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .brief-form-section {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .brief-form-section .brief-form-container {
+    max-width: 720px;
+  }
+
+  .brief-form-section h1 {
+    font-size: 2.3rem;
+  }
+
+  .brief-form-section h2,
+  .brief-form-section h3 {
+    font-size: 1rem;
+  }
+
+  .brief-form-section .input-style,
+  .brief-form-section textarea {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1600px) {
+  .brief-form-section .brief-form-container {
+    max-width: 1200px;
+  }
+
+  .brief-form-section h1 {
+    font-size: 2.8rem;
+  }
+}
