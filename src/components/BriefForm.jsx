@@ -1,157 +1,124 @@
 import { useState } from "react";
 import emailjs from "@emailjs/browser";
-import {
-  Mail,
-  Phone,
-  User,
-  Building2,
-  Globe,
-  Send,
-} from "lucide-react";
+import { Send } from "lucide-react";
+import { useSubmitBrief } from "../hooks/useSubmitBrief";
 
-const vibes = [
-  "Corporate",
-  "Fun",
-  "Trendy",
-  "Friendly",
-  "Hi-Tech",
-  "Minimal",
-  "Dark",
-  "Light",
+const logoStyles = [
+  { label: "Symbol or Icon", value: "Symbol or Icon", img: "https://apexcreativedesigns.com/brief/wp-content/uploads/2023/12/logo1.png" },
+  { label: "Letter Mark", value: "Letter Mark", img: "https://apexcreativedesigns.com/brief/wp-content/uploads/2023/12/logo2.png" },
+  { label: "Mascot/ Character Logos", value: "Mascot Logos", img: "https://apexcreativedesigns.com/brief/wp-content/uploads/2023/12/logo3.png" },
+  { label: "Combination Mark", value: "Combination Mark", img: "https://apexcreativedesigns.com/brief/wp-content/uploads/2023/12/logo5.png" },
+  { label: "Word Mark", value: "Word Mark", img: "https://apexcreativedesigns.com/brief/wp-content/uploads/2023/12/logo4.png" },
+  { label: "Emblem", value: "Emblem", img: "https://apexcreativedesigns.com/brief/wp-content/uploads/2023/12/logo6.png" },
 ];
 
-const features = [
-  "Chat Integration",
-  "Custom Dashboard",
-  "Database",
-  "Hover Effects",
-  "Security Encryption",
-  "Sign Up / Sign In",
-  "Newsletter",
-  "Website Content",
-  "SSL Certification",
-  "Custom Forms",
-  "Social Media Feed",
-  "SEO Optimization",
-  "ADA Compliance",
-  "Blogs",
-  "3rd Party API",
-  "Videos & Animations",
+const fonts = [
+  { label: "monospace", font: "monospace" },
+  { label: "Friandise", font: "serif" },
+  { label: "COMIC", font: "'Comic Sans MS', cursive" },
+  { label: "GOTHIC", font: "Impact, sans-serif" },
+  { label: "Handwritten", font: "cursive" },
+  { label: "Serif", font: "'Times New Roman', serif" },
+  { label: "TECHNO", font: "'Courier New', Courier, monospace" },
+  { label: "D-DIN Condensed", font: "'Arial Narrow', sans-serif" },
+  { label: "LEMON MILK", font: "sans-serif" },
+  { label: "STENCIL", font: "stencil" },
+  { label: "Script", font: "brush script mt, cursive" },
+  { label: "San serif", font: "sans-serif" },
+  { label: "Retro", font: "Georgia, serif" },
+  { label: "Narrow", font: "'Arial Narrow', sans-serif" },
+];
+
+const colors = [
+  { label: "Peach", bg: "linear-gradient(90deg, #ffcba4, #ffb38a)" },
+  { label: "Yellow", bg: "linear-gradient(90deg, #ffeb3b, #fbc02d)" },
+  { label: "Purple", bg: "linear-gradient(90deg, #ce93d8, #8e24aa)" },
+  { label: "Maroon", bg: "linear-gradient(90deg, #b71c1c, #7f0000)" },
+  { label: "Aqua", bg: "linear-gradient(90deg, #84ffff, #00e5ff)" },
+  { label: "Black", bg: "linear-gradient(90deg, #e0e0e0, #212121, #000000)" },
+  { label: "Gold", bg: "linear-gradient(90deg, #fff59d, #fbc02d, #f57f17)" },
+  { label: "Blue", bg: "linear-gradient(90deg, #90caf9, #1e88e5, #0d47a1)" },
+  { label: "Red", bg: "linear-gradient(90deg, #ef9a9a, #e53935, #b71c1c)" },
+  { label: "Green", bg: "linear-gradient(90deg, #c8e6c9, #4caf50, #1b5e20)" },
+  { label: "Neutrals", bg: "linear-gradient(90deg, #f5f5f5, #9e9e9e, #424242)" },
+  { label: "Pink", bg: "linear-gradient(90deg, #f8bbd0, #d81b60, #880e4f)" },
+  { label: "Brown", bg: "linear-gradient(90deg, #d7ccc8, #795548, #3e2723)" },
+  { label: "Turquoise", bg: "linear-gradient(90deg, #b2ebf2, #00acc1, #006064)" },
 ];
 
 export default function BriefForm() {
-  const [selectedVibes, setSelectedVibes] = useState([]);
-  const [selectedFeatures, setSelectedFeatures] = useState([]);
-  const [pagesCount, setPagesCount] = useState(0);
-  const [radioAnswers, setRadioAnswers] = useState({});
+  const [formData, setFormData] = useState({
+    contactName: "",
+    email: "",
+    logoName: "",
+    companySlogan: "",
+    phone: "",
+    industry: "",
+    businessDescription: "",
+    logoRequirements: "",
+    competitorsReference: "",
+  });
 
-  // Form states for two-way binding
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [websiteType, setWebsiteType] = useState("Informative");
-  const [businessDescription, setBusinessDescription] = useState("");
-  const [industry, setIndustry] = useState("");
-  const [targetAudience, setTargetAudience] = useState("");
-  const [competitor1, setCompetitor1] = useState("");
-  const [competitor2, setCompetitor2] = useState("");
-  const [competitor3, setCompetitor3] = useState("");
-  const [hasDomain, setHasDomain] = useState("");
-  const [domainName, setDomainName] = useState("");
-  const [pagesList, setPagesList] = useState("");
+  const [logoStyle, setLogoStyle] = useState("");
+  const [selectedFonts, setSelectedFonts] = useState([]);
+  const [selectedColors, setSelectedColors] = useState([]);
 
-  // Submitting status states
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error'
-  const [errorMessage, setErrorMessage] = useState("");
+  // Use the custom hook for form submission
+  const { submitBrief, isSubmitting, submitStatus, errorMessage, resetStatus } = useSubmitBrief();
 
-  const toggleVibe = (vibe) => {
-    setSelectedVibes((prev) =>
-      prev.includes(vibe)
-        ? prev.filter((v) => v !== vibe)
-        : [...prev, vibe]
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const toggleFont = (font) => {
+    setSelectedFonts((prev) =>
+      prev.includes(font) ? prev.filter((f) => f !== font) : [...prev, font]
     );
   };
 
-  const toggleFeature = (feature) => {
-    setSelectedFeatures((prev) =>
-      prev.includes(feature)
-        ? prev.filter((f) => f !== feature)
-        : [...prev, feature]
+  const toggleColor = (color) => {
+    setSelectedColors((prev) =>
+      prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
     );
-  };
-
-  const handleRadioChange = (question, value) => {
-    setRadioAnswers((prev) => ({ ...prev, [question]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setSubmitStatus(null);
-    setErrorMessage("");
 
-    const templateParams = {
-      client_name: name,
-      client_email: email,
-      client_phone: phone,
-      business_name: businessName,
-      website_type: websiteType,
-      business_description: businessDescription,
-      business_industry: industry,
-      target_audience: targetAudience,
-      vibes: selectedVibes.join(", ") || "None selected",
-      competitors: [competitor1, competitor2, competitor3].filter(Boolean).join(", ") || "None provided",
-      has_domain: hasDomain || "Not specified",
-      domain_name: domainName || "None provided",
-      pages_count: pagesCount,
-      pages_list: pagesList || "None specified",
-      has_logo: radioAnswers["Do You Have A Website Logo?"] || "Not specified",
-      revamp_logo: radioAnswers["Would You Like Us To Revamp Your Logo?"] || "Not specified",
-      need_hosting: radioAnswers["Do You Need A Website Hosting Server?"] || "Not specified",
-      responsive_website: radioAnswers["Do You Need Smartphone Responsive Website?"] || "Not specified",
-      selected_features: selectedFeatures.join(", ") || "None selected"
+    const payload = {
+      contactName: formData.contactName,
+      email: formData.email,
+      logoName: formData.logoName,
+      companySlogan: formData.companySlogan,
+      phone: formData.phone,
+      industry: formData.industry,
+      businessDescription: formData.businessDescription,
+      logoRequirements: formData.logoRequirements,
+      competitorsReference: formData.competitorsReference,
+      logoStyle: logoStyle || "Not specified",
+      selectedFonts: selectedFonts.join(", ") || "Not specified",
+      selectedColors: selectedColors.join(", ") || "Not specified",
     };
 
-    try {
-      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
-      if (!serviceId || !templateId || !publicKey) {
-        throw new Error("EmailJS credentials are not configured. Please define VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, and VITE_EMAILJS_PUBLIC_KEY in your .env file.");
-      }
-
-      await emailjs.send(serviceId, templateId, templateParams, { publicKey });
-      setSubmitStatus("success");
-      
-      // Reset form on success
-      setName("");
-      setEmail("");
-      setPhone("");
-      setBusinessName("");
-      setWebsiteType("Informative");
-      setBusinessDescription("");
-      setIndustry("");
-      setTargetAudience("");
-      setCompetitor1("");
-      setCompetitor2("");
-      setCompetitor3("");
-      setHasDomain("");
-      setDomainName("");
-      setPagesCount(0);
-      setPagesList("");
-      setRadioAnswers({});
-      setSelectedVibes([]);
-      setSelectedFeatures([]);
-    } catch (error) {
-      console.error("Failed to send email brief:", error);
-      const msg = error?.text || error?.message || "Failed to send email. Please check your credentials and connection.";
-      setErrorMessage(typeof msg === 'string' ? msg : JSON.stringify(msg));
-      setSubmitStatus("error");
-    } finally {
-      setIsSubmitting(false);
+    const result = await submitBrief(payload);
+    
+    if (result.success) {
+      // Reset form
+      setFormData({
+        contactName: "",
+        email: "",
+        logoName: "",
+        companySlogan: "",
+        phone: "",
+        industry: "",
+        businessDescription: "",
+        logoRequirements: "",
+        competitorsReference: "",
+      });
+      setLogoStyle("");
+      setSelectedFonts([]);
+      setSelectedColors([]);
     }
   };
 
@@ -168,382 +135,216 @@ export default function BriefForm() {
           <img
             src="/weblogo1.svg"
             alt="Logo"
-            className="
-              w-[150px]
-              sm:w-[180px]
-              md:w-[220px]
-              lg:w-[250px]
-            "
+            className="w-[150px] sm:w-[180px] md:w-[220px] lg:w-[250px]"
           />
-
-          <h1
-            className="
-              mt-4 font-bold uppercase tracking-wide
-              text-emerald-400
-              text-2xl
-              sm:text-3xl
-              md:text-4xl
-              xl:text-[3rem]
-            "
-          >
-            Website Questionnaire
+          <h1 className="mt-4 font-bold uppercase tracking-wide text-emerald-400 text-2xl sm:text-3xl md:text-4xl xl:text-[3rem]">
+            Logo Questionnaire
           </h1>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-10 md:space-y-12">
-          {/* Row 1 */}
-          <div
-            className="
-              grid gap-5
-              grid-cols-1
-              lg:grid-cols-2
-              xl:grid-cols-3
-            "
-          >
-            <InputField
-              label="Your Name"
-              placeholder="Your Name"
-              icon={<User size={18} />}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-
-            <InputField
-              label="Your Email Address"
-              placeholder="Your Email Address"
-              icon={<Mail size={18} />}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-
-            <InputField
-              label="Your Phone No"
-              placeholder="Phone No"
-              icon={<Phone size={18} />}
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              required
-            />
-          </div>
-
-          {/* Row 2 */}
-          <div
-            className="
-              grid gap-5
-              grid-cols-1
-              lg:grid-cols-2
-            "
-          >
-            <InputField
-              label="What Is Your Business Name"
-              placeholder="What Is Your Business Name"
-              icon={<Building2 size={18} />}
-              value={businessName}
-              onChange={(e) => setBusinessName(e.target.value)}
-              required
-            />
-
-            <div>
-              <label className="mb-3 block text-sm font-semibold uppercase tracking-wide">
-                What Is The Type Of Your Website
-              </label>
-
-              <select
-                className="input-style w-full"
-                value={websiteType}
-                onChange={(e) => setWebsiteType(e.target.value)}
-              >
-                <option value="Informative">Informative</option>
-                <option value="Ecommerce">Ecommerce</option>
-                <option value="Portfolio">Portfolio</option>
-                <option value="Booking">Booking</option>
-                <option value="Corporate">Corporate</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="mb-3 block text-sm font-semibold uppercase tracking-wide">
-              Description Of Your Business?
-            </label>
-
-            <textarea
-              rows={5}
-              placeholder="Describe what your business is over here..."
-              className="input-style resize-none"
-              value={businessDescription}
-              onChange={(e) => setBusinessDescription(e.target.value)}
-              required
-            />
-          </div>
-
-          {/* Industry + Audience */}
-          <div
-            className="
-              grid gap-5
-              grid-cols-1
-              lg:grid-cols-2
-            "
-          >
-            <InputField
-              label="What Is Your Business Industry?"
-              placeholder="Mention your business industry"
-              value={industry}
-              onChange={(e) => setIndustry(e.target.value)}
-              required
-            />
-
-            <InputField
-              label="Who Is Your Target Audience?"
-              placeholder="Mention your target audience"
-              value={targetAudience}
-              onChange={(e) => setTargetAudience(e.target.value)}
-              required
-            />
-          </div>
-
-          {/* Vibes */}
-          <div>
-            <h2 className="mb-5 text-lg font-bold uppercase">
-              What Type Of Overall Feel You Want?
-            </h2>
-
-            <div
-              className="
-                grid gap-4
-                grid-cols-2
-                sm:grid-cols-3
-                md:grid-cols-4
-                xl:grid-cols-8
-              "
-            >
-              {vibes.map((vibe) => (
-                <button
-                  type="button"
-                  key={vibe}
-                  onClick={() => toggleVibe(vibe)}
-                  className={`
-                    rounded-xl border px-4 py-4 text-sm font-semibold transition-all duration-300
-                    ${
-                      selectedVibes.includes(vibe)
-                        ? "border-emerald-400 bg-emerald-500 text-black"
-                        : "border-white/10 bg-white/5 hover:border-emerald-400 hover:bg-emerald-500/10"
-                    }
-                  `}
-                >
-                  {vibe}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Competitors */}
-          <div>
-            <h2 className="mb-5 text-lg font-bold">
-              Kindly Provide Competitors Or Reference Websites
-            </h2>
-
-            <div
-              className="
-                grid gap-5
-                grid-cols-1
-                lg:grid-cols-3
-              "
-            >
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+            
+            {/* Left Column Inputs */}
+            <div className="space-y-6">
               <InputField
-                placeholder="mention competitor/ref web"
-                value={competitor1}
-                onChange={(e) => setCompetitor1(e.target.value)}
+                label="Contact Person Name (As Provided Initially)"
+                name="contactName"
+                value={formData.contactName}
+                onChange={handleChange}
+                required
               />
               <InputField
-                placeholder="mention competitor/ref web"
-                value={competitor2}
-                onChange={(e) => setCompetitor2(e.target.value)}
+                label="Email (As Provided Initially)"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
               />
               <InputField
-                placeholder="mention competitor/ref web"
-                value={competitor3}
-                onChange={(e) => setCompetitor3(e.target.value)}
+                label="Logo Name"
+                name="logoName"
+                value={formData.logoName}
+                onChange={handleChange}
+                required
+              />
+              <InputField
+                label="Company Slogan"
+                name="companySlogan"
+                value={formData.companySlogan}
+                onChange={handleChange}
+              />
+              <InputField
+                label="Personal Phone"
+                type="tel"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                required
+              />
+              <InputField
+                label="Industry"
+                name="industry"
+                value={formData.industry}
+                onChange={handleChange}
+                required
               />
             </div>
-          </div>
 
-          {/* Domain */}
-          <div className="space-y-6">
-            <div>
-              <label className="mb-3 block text-sm font-semibold uppercase tracking-wide">
-                Do You Have A Domain Address?
-              </label>
-
-              <div className="flex flex-wrap gap-4 justify-center">
-                <RadioCard
-                  name="domain"
-                  label="Yes"
-                  value="Yes"
-                  checked={hasDomain === "Yes"}
-                  onChange={() => setHasDomain("Yes")}
-                />
-                <RadioCard
-                  name="domain"
-                  label="No"
-                  value="No"
-                  checked={hasDomain === "No"}
-                  onChange={() => setHasDomain("No")}
-                />
-              </div>
-            </div>
-
-            <InputField
-              placeholder="Enter Your Domain"
-              icon={<Globe size={18} />}
-              value={domainName}
-              onChange={(e) => setDomainName(e.target.value)}
-            />
-          </div>
-
-          {/* Range Slider */}
-          <div>
-            <label className="mb-4 block text-sm font-semibold uppercase tracking-wide">
-              How Many Number Of Pages You Want
-            </label>
-
-            <div className="flex flex-col items-center gap-5 md:flex-row md:items-center">
-              <div className="flex h-14 w-20 items-center justify-center rounded-xl bg-white text-lg font-bold text-black">
-                {pagesCount}
-              </div>
-
-              <div className="flex-1">
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={pagesCount}
-                  onChange={(event) => setPagesCount(Number(event.target.value))}
-                  className="w-full accent-emerald-500"
-                />
-                <div className="mt-3 grid grid-cols-3 text-xs uppercase tracking-wide text-white/70">
-                  <span className="text-left">0</span>
-                  <span className="text-center">50</span>
-                  <span className="text-right">100</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Pages */}
-          <div>
-            <label className="mb-3 block text-sm font-semibold uppercase tracking-wide">
-              What Pages Would You Like In Your Website?
-            </label>
-
-            <InputField
-              placeholder="Home, About Us, Contact Us"
-              value={pagesList}
-              onChange={(e) => setPagesList(e.target.value)}
-            />
-          </div>
-
-          {/* Questions */}
-          <div className="space-y-8">
-            {[
-              "Do You Have A Website Logo?",
-              "Would You Like Us To Revamp Your Logo?",
-              "Do You Need A Website Hosting Server?",
-              "Do You Need Smartphone Responsive Website?",
-            ].map((item) => (
-              <div
-                key={item}
-                className="
-                  flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.03]
-                  p-5
-                  lg:flex-row lg:items-center lg:justify-between
-                "
-              >
-                <h3 className="text-base font-semibold uppercase">
-                  {item}
-                </h3>
-
-                <div className="flex gap-4 justify-center lg:justify-end">
-                  <RadioCard
-                    name={item}
-                    label="Yes"
-                    value="Yes"
-                    checked={radioAnswers[item] === "Yes"}
-                    onChange={() => handleRadioChange(item, "Yes")}
-                  />
-                  <RadioCard
-                    name={item}
-                    label="No"
-                    value="No"
-                    checked={radioAnswers[item] === "No"}
-                    onChange={() => handleRadioChange(item, "No")}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Features */}
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 md:p-8">
-            <h2 className="mb-6 text-lg font-bold uppercase">
-              Please Check Mark Your Required Website Features
-            </h2>
-
-            <div
-              className="
-                grid gap-4
-                grid-cols-1
-                sm:grid-cols-2
-                md:grid-cols-3
-                xl:grid-cols-4
-              "
-            >
-              {features.map((feature) => (
-                <label
-                  key={feature}
-                  className="
-                    flex cursor-pointer items-center gap-3 rounded-xl
-                    border border-white/10 bg-black/40 px-4 py-4
-                    transition-all duration-300 hover:border-emerald-400
-                  "
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedFeatures.includes(feature)}
-                    onChange={() => toggleFeature(feature)}
-                    className="h-4 w-4 accent-emerald-500"
-                  />
-
-                  <span className="text-sm font-medium">
-                    {feature}
-                  </span>
+            {/* Right Column TextAreas */}
+            <div className="space-y-6 flex flex-col h-full">
+              <div className="flex-1 flex flex-col">
+                <label className="mb-3 block text-sm font-semibold uppercase tracking-wide">
+                  Describe Your Business
                 </label>
+                <textarea
+                  name="businessDescription"
+                  className="input-style flex-1 resize-none min-h-[150px]"
+                  value={formData.businessDescription}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+              
+              <div className="flex-1 flex flex-col">
+                <label className="mb-3 block text-sm font-semibold uppercase tracking-wide">
+                  What You Want In Your Logo
+                </label>
+                <textarea
+                  name="logoRequirements"
+                  className="input-style flex-1 resize-none min-h-[150px]"
+                  value={formData.logoRequirements}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+            
+          </div>
+
+          {/* Competitors Reference */}
+          <div>
+            <InputField
+              label="Competitors Reference"
+              name="competitorsReference"
+              value={formData.competitorsReference}
+              onChange={handleChange}
+            />
+          </div>
+
+          {/* Logo Styles */}
+          <div>
+            <h2 className="mb-5 text-lg font-bold uppercase text-emerald-400">
+              Choose Logo Type
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+              {logoStyles.map((style) => (
+                <RadioCard
+                  key={style.value}
+                  name="logoStyle"
+                  label={style.label}
+                  value={style.value}
+                  imgSrc={style.img}
+                  checked={logoStyle === style.value}
+                  onChange={() => setLogoStyle(style.value)}
+                />
               ))}
+            </div>
+          </div>
+
+          {/* Logo Fonts */}
+          <div>
+            <h2 className="mb-5 text-lg font-bold uppercase text-emerald-400">
+              Choose Logo Fonts
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
+              {fonts.map((f) => {
+                const isSelected = selectedFonts.includes(f.label);
+                return (
+                  <button
+                    type="button"
+                    key={f.label}
+                    onClick={() => toggleFont(f.label)}
+                    className={`
+                      relative flex items-center justify-center p-4 border rounded-xl transition-all duration-300 min-h-[80px]
+                      ${
+                        isSelected
+                          ? "border-emerald-400 bg-emerald-500/10 scale-[1.02]"
+                          : "border-white/10 bg-black/40 hover:border-emerald-400 hover:bg-white/5"
+                      }
+                    `}
+                  >
+                    <span style={{ fontFamily: f.font }} className="text-xl">{f.label}</span>
+                    {isSelected && (
+                      <div className="absolute -top-2 -right-2 bg-emerald-500 rounded-full w-5 h-5 flex items-center justify-center text-black font-bold text-xs">
+                        ✓
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Logo Colors */}
+          <div>
+            <h2 className="mb-5 text-lg font-bold uppercase text-emerald-400">
+              Choose Logo Colour
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
+              {colors.map((c) => {
+                const isSelected = selectedColors.includes(c.label);
+                return (
+                  <button
+                    type="button"
+                    key={c.label}
+                    onClick={() => toggleColor(c.label)}
+                    className={`
+                      relative flex flex-col border rounded-xl overflow-hidden transition-all duration-300
+                      ${
+                        isSelected
+                          ? "border-emerald-400 scale-[1.02] shadow-[0_0_15px_rgba(52,211,153,0.3)]"
+                          : "border-white/10 hover:border-emerald-400"
+                      }
+                    `}
+                  >
+                    <div 
+                      className="h-16 w-full opacity-90"
+                      style={{ background: c.bg }} 
+                    />
+                    <div className="bg-black/80 py-2 w-full text-xs uppercase tracking-wide font-semibold text-center text-white/90">
+                      {c.label}
+                    </div>
+                    {isSelected && (
+                      <div className="absolute top-2 right-2 bg-black/50 backdrop-blur-md rounded-full w-5 h-5 flex items-center justify-center text-emerald-400 font-bold text-xs">
+                        ✓
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Submit */}
-          <div className="flex justify-center pt-4">
+          <div className="flex justify-center pt-8">
             <button
               type="submit"
               disabled={isSubmitting}
               className={`
                 flex items-center gap-3 rounded-2xl
-                bg-emerald-500 px-10 py-4
-                text-base font-bold text-black
+                bg-emerald-500 px-16 py-4
+                text-base font-bold text-black uppercase tracking-wider
                 transition-all duration-300
-                hover:scale-105 hover:bg-emerald-400
-                ${isSubmitting ? "opacity-50 cursor-not-allowed scale-100" : ""}
+                hover:scale-105 hover:bg-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.4)]
+                ${isSubmitting ? "opacity-50 cursor-not-allowed scale-100 shadow-none" : ""}
               `}
             >
-              {isSubmitting ? "Submitting..." : "Submit Your Brief"}
-              <Send size={18} className={isSubmitting ? "animate-spin" : ""} />
+              {isSubmitting ? "Submitting..." : "Submit"}
+              {!isSubmitting && <Send size={18} />}
             </button>
           </div>
         </form>
@@ -561,10 +362,10 @@ export default function BriefForm() {
           </div>
           <h3 className="text-2xl font-bold text-white mb-2 uppercase tracking-wide">Brief Submitted!</h3>
           <p className="text-gray-300 text-sm mb-6 leading-relaxed">
-            Thank you for filling out the questionnaire. Your website details have been sent successfully. We will get in touch with you shortly!
+            Thank you for filling out the questionnaire. Your logo details have been sent successfully. We will get in touch with you shortly!
           </p>
           <button
-            onClick={() => setSubmitStatus(null)}
+            onClick={resetStatus}
             className="w-full py-3 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold uppercase tracking-wider text-sm transition-all duration-300 hover:scale-[1.02] cursor-pointer"
           >
             Done
@@ -587,7 +388,7 @@ export default function BriefForm() {
             {errorMessage || "Something went wrong while sending your brief. Please try again later."}
           </p>
           <button
-            onClick={() => setSubmitStatus(null)}
+            onClick={resetStatus}
             className="w-full py-3 px-6 rounded-xl bg-red-500 hover:bg-red-400 text-white font-bold uppercase tracking-wider text-sm transition-all duration-300 hover:scale-[1.02] cursor-pointer"
           >
             Try Again
@@ -602,8 +403,6 @@ export default function BriefForm() {
 /* Reusable Input */
 function InputField({
   label,
-  placeholder,
-  icon,
   value,
   onChange,
   type = "text",
@@ -619,38 +418,48 @@ function InputField({
       )}
 
       <div className="relative">
-        {icon && (
-          <div className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400">
-            {icon}
-          </div>
-        )}
-
         <input
           type={type}
           name={name}
-          placeholder={placeholder}
           value={value}
           onChange={onChange}
           required={required}
-          className={`input-style ${icon ? "pl-12" : ""} text-sm sm:text-base`}
+          className="input-style text-sm sm:text-base w-full"
         />
       </div>
     </div>
   );
 }
 
-/* Reusable Radio */
-function RadioCard({ label, name, value, checked, onChange }) {
+/* Reusable Radio Card for Logo Types */
+function RadioCard({ label, name, value, checked, onChange, imgSrc }) {
   return (
-    <label className={`radio-card ${checked ? "radio-card-checked" : ""}`}>
+    <label className={`
+      relative cursor-pointer flex flex-col border rounded-xl overflow-hidden transition-all duration-300 bg-black/40
+      ${checked ? "border-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.2)] scale-[1.02]" : "border-white/10 hover:border-emerald-400/50"}
+    `}>
       <input
         type="radio"
         name={name}
         value={value}
         checked={checked}
         onChange={onChange}
+        className="hidden"
       />
-      <span className="radio-card-label">{label}</span>
+      
+      {/* Top radio dot */}
+      <div className="absolute top-3 right-3 w-4 h-4 rounded-full border-2 border-white/30 flex items-center justify-center">
+        {checked && <div className="w-2 h-2 rounded-full bg-emerald-400" />}
+      </div>
+      
+      {imgSrc && (
+        <div className="p-6 flex items-center justify-center h-40">
+          <img src={imgSrc} alt={label} className="max-w-full max-h-full object-contain" />
+        </div>
+      )}
+      <div className="bg-white/5 border-t border-white/5 p-4 text-center">
+        <span className="text-sm font-semibold uppercase tracking-wide">{label}</span>
+      </div>
     </label>
   );
 }
